@@ -1,27 +1,126 @@
 
 
-# Title: Creating additional model results figures for inclusion in
-# the Supplemental Materials section of the publication
+# Title: Creating additional results figures for inclusion in the
+# Supplemental Materials section of the publication
 
 # Author: Nina Venuti
 
-# Script inputs: a series of fitted generalized additive models (GAMs)
-# of ABCO, PIPJ, and PILA cone counts one- and two-years after fire
-# injury, stored in the Environment pane after running each, species-
-# specific iteration of script #3 ("03_model_fitting_SPPCODE.R")
+# Script inputs: 1) a .csv file of fire injury-fecundity project data,
+# cleaned and prepared for modeling, and 2) a series of fitted generalized
+# additive models (GAMs) of ABCO, PIPJ, and PILA cone counts one- and two-
+# years after fire injury, stored in the Environment pane after running each, 
+# species-specific iteration of script #3 ("03_model_fitting_SPPCODE.R").
 
-# Script outputs: two supplemental results figures - the first, 
-# displaying the estimated marginal effects of tree size on predicted cone
-# counts for each species-year base model (e.g., "ABCO_myr1", "PIPJ_myr2"),
-# and the second, displaying the estimated marginal effects of mistletoe 
-# infestation on predicted cone counts in PIPJ two years post-fire (the only
-# species-year in which mistletoe was found to have a significant
-# effect on total cone counts). All plots are exported as both .png and 
-# .pdf files.
+# Script outputs: three supplemental results figures - the first, 
+# displaying total raw (ie. field-collected) cone counts by species and 
+# sample year; the second, displaying the estimated marginal effects of
+# tree size on predicted cone counts for each species-year base model
+# (e.g., "ABCO_myr1", "PIPJ_myr2"); and the third, displaying the estimated
+# marginal effects of mistletoe infestation on predicted cone counts in 
+# PIPJ two years post-fire (the only species-year in which mistletoe was 
+# found to have a significant effect on total cone counts). All plots are
+# exported as both .png and .pdf files.
 
 library("tidyverse")
 library("gratia")
 library("cowplot")
+
+
+## plotting field-collected total annual cone counts by species and 
+## sample year (note that this figure is included in the main text,
+## rather than the Supplementary Materials section, of the publication)...
+
+# loading the model dataset...
+model_data <- read_csv("data/FIFE_model_data_FINAL.csv")
+
+# prepping the model data for plotting by removing unnecessary columns, 
+# lumping PIPO and PIJE individuals into a single yellow pine ("PIPJ")
+# category, replacing cone counts with "NA" values for trees that were 
+# NOT alive in each sample year (ie. only keeping cone counts for live/
+# modeled trees in each sample year), replacing all 0 counts with 1 (to
+# enable plotting on a log-transformed y-axis), and pivoting longer 
+# (to enable color-coding by sample year/plotting on the same axes)...
+model_data_forboxplot <- model_data %>% 
+  select(SppCode, TagNumber, TreeStatus_yr1, TreeStatus_yr2,
+         TotalConesConservative_count_yr1, 
+         TotalConesConservative_count_yr2) %>% 
+  mutate(SppCode = case_when(SppCode %in% c("PIPO", "PIJE") ~ "PIPJ",
+                             .default = SppCode)) %>% 
+  mutate(TotalConesConservative_count_yr1 = case_when(
+    TreeStatus_yr1 != "A" ~ NA,
+    .default = TotalConesConservative_count_yr1)) %>% 
+  mutate(TotalConesConservative_count_yr2 = case_when(
+    TreeStatus_yr2 != "A" ~ NA,
+    .default = TotalConesConservative_count_yr2)) %>% 
+  mutate(across(starts_with("TotalCones"),
+                .fns = ~case_when(.x == 0 ~ 1,
+                                  .default = .x),
+                .names = "{.col}_fortransform")) %>% 
+  select(-c(3:6)) %>% 
+  rename("yr1" = "TotalConesConservative_count_yr1_fortransform",
+         "yr2" = "TotalConesConservative_count_yr2_fortransform") %>% 
+  group_by(SppCode, TagNumber) %>% 
+  pivot_longer(cols = c(3:4),
+               names_to = "sample_yr",
+               values_to = "TotalConesConservative_count") %>% 
+  mutate(sample_yr = as.factor(sample_yr)) %>% 
+  mutate(SppCode = factor(SppCode, levels = c("ABCO", "PIPJ", "PILA")))
+
+# plotting total annual cone counts per species and sample year...
+cones_peryear_boxplot <- ggplot(data = model_data_forboxplot,
+                                aes(x = SppCode,
+                                    y = TotalConesConservative_count, 
+                                    color = sample_yr)) +
+  geom_jitter(position = position_jitterdodge(dodge.width = 0.75),
+              size = 0.5) +
+  geom_boxplot(alpha = 0.5,
+               outlier.shape = "+",
+               outlier.size = 2,
+               outlier.alpha = 1) +
+  scale_color_manual(values = c("yr1" = "paleturquoise4",
+                                "yr2" = "cadetblue3"),
+                     labels = c("year 1", 
+                                "year 2")) +
+  scale_y_continuous(trans = "log",
+                     breaks = c(0, 5, 25, 50, 100, 250, 500, 1000)) +
+  ylab("Number of cones per tree") +
+  xlab("Taxon") +
+  scale_x_discrete(labels = c("ABCO" = "white fir",
+                              "PIPJ" = "yellow pine",
+                              "PILA" = "sugar pine")) +
+  theme_classic() +
+  guides(color = guide_legend(title = "Sample year")) +
+  theme(axis.title.x = element_text(size = 10),
+        axis.title.y = element_text(size = 10),
+        axis.text.x = element_text(size = 8),
+        axis.text.y = element_text(size = 8),
+        legend.title = element_text(size = 8, face = "bold",
+                                    margin = margin(0, 0.5, 0, 0, "cm")),
+        legend.text = element_text(size = 7),
+        legend.direction = "horizontal",
+        legend.key.size = unit(0.5, "cm"),
+        legend.key.spacing.x = unit(0.3, "cm"),
+        legend.margin = margin(0, 0, 0, 0, "cm"),
+        legend.position = "top",
+        legend.justification = "center",
+        legend.justification.top = c(0.5))
+cones_peryear_boxplot
+
+# exporting this box plot as both a .png and a .pdf file...
+# ggsave(plot = cones_peryear_boxplot,
+#        filename = "results/figures/cones_peryr_boxplot.png",
+#        width = 8.5,
+#        height = 8.5,
+#        units = "cm",
+#        dpi = 600)
+# 
+# ggsave(plot = cones_peryear_boxplot,
+#        filename = "results/figures/cones_peryr_boxplot.pdf",
+#        width = 8.5,
+#        height = 8.5,
+#        units = "cm",
+#        dpi = 600)
+
 
 
 ## compiling the six DBH partial effects plots (one from each species-year
@@ -141,18 +240,18 @@ DBH_effects_plot_ALLSPPYRS
 
 # exporting this panel plot as both a .png and a .pdf file...
 # ggsave(plot = DBH_effects_plot_ALLSPPYRS,
-#        filename = "results/final/figures/DBH_partial_effects_plot_allspp.png",
+#        filename = "results/figures/DBH_partial_effects_plot_allspp.png",
 #        width = 18, 
 #        height = 22,
 #        units = "cm",
-#        dpi = 400)
+#        dpi = 600)
 # 
 # ggsave(plot = DBH_effects_plot_ALLSPPYRS,
-#        filename = "results/final/figures/DBH_partial_effects_plot_allspp.pdf",
+#        filename = "results/figures/DBH_partial_effects_plot_allspp.pdf",
 #        width = 18, 
 #        height = 22,
 #        units = "cm",
-#        dpi = 400)
+#        dpi = 600)
 
 
 
@@ -188,18 +287,18 @@ mistletoe_effects_plot_PIPJyr2_plusrug
 # exporting the mistletoe partial effects plot (with rug) as both a 
 # .png and a .pdf file...
 # ggsave(plot = mistletoe_effects_plot_PIPJyr2_plusrug,
-#        filename = "results/final/figures/Mistletoe_partial_effects_plot_PIPJyr2.png",
+#        filename = "results/figures/Mistletoe_partial_effects_plot_PIPJyr2.png",
 #        width = 6, 
 #        height = 4,
 #        units = "in",
-#        dpi = 400)
+#        dpi = 600)
 # 
 # ggsave(plot = mistletoe_effects_plot_PIPJyr2_plusrug,
-#        filename = "results/final/figures/Mistletoe_partial_effects_plot_PIPJyr2.pdf",
+#        filename = "results/figures/Mistletoe_partial_effects_plot_PIPJyr2.pdf",
 #        width = 6, 
 #        height = 4,
 #        units = "in",
-#        dpi = 400)
+#        dpi = 600)
 
 
 
