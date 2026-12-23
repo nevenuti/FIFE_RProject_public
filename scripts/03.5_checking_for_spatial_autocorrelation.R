@@ -294,6 +294,9 @@ spline_correlograms_ALL <- plot_grid(spline_correlograms_ABCOyr1,
                                      nrow = 6) +
   theme(plot.background = element_rect(fill = "white", color = NA))
 spline_correlograms_ALL
+# --> here, we can see that spatial autocorrelation is absent from
+# model residuals across all study site, species, and year combinations
+# (95% CIs encompass zero in every panel).
 
 # adding SiteName labels to the top of the large panel plot (one per plot
 # column)...
