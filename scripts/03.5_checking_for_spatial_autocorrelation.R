@@ -191,9 +191,10 @@ spline_correl_data_PILAyr2 <- calculate_spatial_autocorrelation(
 ## finally, plotting spline-based correlograms for each species, 
 ## sample year, and study site...
 
-# writing a function that plots spline-based correlograms for each
-# study site within each species-year, and then arranges these correlograms
-# into a single row of plots per species-year (for further use below)...
+# writing a function (plot_spline_correlograms) that plots spline-based 
+# correlograms for each study site within each species-year, and then arranges
+# these correlograms into a single row of plots per species-year (for 
+# further use below)...
 
 # function input:
 # spline_data (a data.frame) = a table containing distances (in m), 
@@ -207,22 +208,169 @@ spline_correl_data_PILAyr2 <- calculate_spatial_autocorrelation(
 #     in base model residuals at a single study site, sampled within a given
 #     species-year.
 
+plot_spline_correlograms <- function(spline_data) {
+  
+  # create an empty list in which to store multiple, site-specific
+  # correlograms
+  plot_list = list()
+  
+  # create a vector of SiteNames relevant to the species-year,
+  # sorted alphabetically
+  sites = as.character(unique(sort(spline_data$SiteName)))
+  
+  # for every SiteName in the sites vector
+  for(i in sites) {
+    
+    # filter the spline_data to just those rows that pertain to the
+    # SiteName
+    data_to_plot = filter(spline_data, SiteName == i)
+    
+    # create a correlogram with distance in meters on the x-axis, 
+    # calculated correlation coefficients on the y-axis, and 95% 
+    # confidence intervals indicated by grey bands; store this 
+    # correlogram in the plot_list
+    plot_list[[i]] = data_to_plot %>% 
+      ggplot(aes(x = Distance_m, y = Correlation)) +
+      geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
+      geom_line() +
+      geom_ribbon(aes(ymin = CI_lower, ymax = CI_upper), alpha = 0.3) +
+      ylim(c(-1.2, 1.2)) +
+      xlim(c(0, 500)) +
+      labs(x = NULL, y = NULL) +
+      theme_bw() + 
+      theme(axis.text = element_text(size = 8),
+            panel.grid = element_blank())
+  }
+  
+  # for the species that were sampled at four study sites (ie. white fir 
+  # and yellow pine), arrange site-specific correlograms in a single row,
+  # using the plot_list (without any changes)
+  if(length(sites) == 4) {
+    spline_plots = cowplot::plot_grid(plotlist = plot_list,
+                                      nrow = 1,
+                                      align = "hv",
+                                      greedy = TRUE) }
+  
+  # for the species that were sampled at fewer than four study sites
+  # (ie. sugar pine), arrange site-specific correlograms in a single
+  # row, leaving a blank space for the "CAPLES" plot (N/A for sugar pine)
+  else {
+    spline_plots = cowplot::plot_grid(plot_list[[1]],
+                                      NULL,
+                                      plot_list[[2]],
+                                      plot_list[[3]],
+                                      nrow = 1,
+                                      ncol = 4,
+                                      align = "hv",
+                                      greedy = TRUE) }
+  
+  # return the faceted plot
+  return(spline_plots)
+  
+}
+
+# applying this function to each of the six spline_correl data.frames
+# created above...
+spline_correlograms_ABCOyr1 <- plot_spline_correlograms(spline_correl_data_ABCOyr1)
+spline_correlograms_ABCOyr2 <- plot_spline_correlograms(spline_correl_data_ABCOyr2)
+spline_correlograms_PIPJyr1 <- plot_spline_correlograms(spline_correl_data_PIPJyr1)
+spline_correlograms_PIPJyr2 <- plot_spline_correlograms(spline_correl_data_PIPJyr2)
+spline_correlograms_PILAyr1 <- plot_spline_correlograms(spline_correl_data_PILAyr1)
+spline_correlograms_PILAyr2 <- plot_spline_correlograms(spline_correl_data_PILAyr2)
 
 
+## lastly, arranging these individual species-year facets into one large 
+## panel plot (representing all six species-years), and exporting this plot...
 
+# stitching all six species-year facets together, and plotting them on
+# top of a large white rectangle (to get rid of the faint grey lines that
+# sometimes show up around the plots)...
+spline_correlograms_ALL <- plot_grid(spline_correlograms_ABCOyr1,
+                                     spline_correlograms_ABCOyr2,
+                                     spline_correlograms_PIPJyr1,
+                                     spline_correlograms_PIPJyr2,
+                                     spline_correlograms_PILAyr1,
+                                     spline_correlograms_PILAyr2,
+                                     nrow = 6) +
+  theme(plot.background = element_rect(fill = "white", color = NA))
+spline_correlograms_ALL
 
+# adding SiteName labels to the top of the large panel plot (one per plot
+# column)...
 
+# first, writing a quick function to convert SiteNames into labels
+# that can be added to the panel plot...
+create_site_labels <- function(sitename) {
+  ggdraw() + 
+    draw_label(sitename, 
+               fontface = "bold", 
+               size = 11, 
+               hjust = 0.26)
+}
 
+# then, using this function to create a row of SiteName labels...
+site_labels <- plot_grid(create_site_labels(sitename = "AUGUST"),
+                         create_site_labels(sitename = "CAPLES"),
+                         create_site_labels(sitename = "CREEK"),
+                         create_site_labels(sitename = "NORTH"),
+                         ncol = 4)
 
+# and, adding these SiteName labels to the large panel plot...
+spline_correlograms_ALL_wsitenames <- plot_grid(site_labels,
+                                                spline_correlograms_ALL,
+                                                ncol = 1,
+                                                align = "hv",
+                                                rel_heights = c(0.02, 0.98))
+spline_correlograms_ALL_wsitenames
 
+# repeating this process, to add species-year labels to the side of the 
+# large panel plot (one per plot row)...
 
+# writing a function to create vertical labels for each species-year...
+create_sppyr_labels <- function(sppyr) {
+  ggdraw() +
+    draw_label(sppyr,
+               fontface = "bold",
+               size = 11,
+               angle = 270, 
+               hjust = 0.44)
+}
 
+# using this function to create a column of species-year labels...
+sppyr_labels <- plot_grid(create_sppyr_labels(sppyr = "white fir yr 1"),
+                          create_sppyr_labels(sppyr = "white fir yr 2"),
+                          create_sppyr_labels(sppyr = "yellow pine yr 1"),
+                          create_sppyr_labels(sppyr = "yellow pine yr 2"),
+                          create_sppyr_labels(sppyr = "sugar pine yr 1"),
+                          create_sppyr_labels(sppyr = "sugar pine yr 2"),
+                          nrow = 6)
 
+# and, adding these species-year labels to the large panel plot; also
+# adding a large white rectangle underneath the plot, to get rid
+# of any faint grey lines that show up around the plots and labels...
+spline_correlograms_ALL_wsitenamesANDsppyrs <- plot_grid(
+  spline_correlograms_ALL_wsitenames,
+  sppyr_labels,
+  ncol = 2,
+  align = "hv",
+  rel_widths = c(0.98, 0.02)) +
+  theme(plot.background = element_rect(fill = "white", color = NA))
+spline_correlograms_ALL_wsitenamesANDsppyrs
 
+# exporting this panel plot as both a .png and a .pdf file...
+ggsave(plot = spline_correlograms_ALL_wsitenamesANDsppyrs,
+       filename = "results/figures/spline_correlograms_panelplot.png",
+       width = 18,
+       height = 22,
+       units = "cm",
+       dpi = 1000)
 
-
-
-
+ggsave(plot = spline_correlograms_ALL_wsitenamesANDsppyrs,
+       filename = "results/figures/spline_correlograms_panelplot.pdf",
+       width = 18, 
+       height = 22,
+       units = "cm",
+       dpi = 1000)
 
 
 
