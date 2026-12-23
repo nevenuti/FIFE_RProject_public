@@ -358,19 +358,19 @@ spline_correlograms_ALL_wsitenamesANDsppyrs <- plot_grid(
 spline_correlograms_ALL_wsitenamesANDsppyrs
 
 # exporting this panel plot as both a .png and a .pdf file...
-ggsave(plot = spline_correlograms_ALL_wsitenamesANDsppyrs,
-       filename = "results/figures/spline_correlograms_panelplot.png",
-       width = 18,
-       height = 22,
-       units = "cm",
-       dpi = 1000)
-
-ggsave(plot = spline_correlograms_ALL_wsitenamesANDsppyrs,
-       filename = "results/figures/spline_correlograms_panelplot.pdf",
-       width = 18, 
-       height = 22,
-       units = "cm",
-       dpi = 1000)
+# ggsave(plot = spline_correlograms_ALL_wsitenamesANDsppyrs,
+#        filename = "results/figures/spline_correlograms_panelplot.png",
+#        width = 18,
+#        height = 22,
+#        units = "cm",
+#        dpi = 1000)
+# 
+# ggsave(plot = spline_correlograms_ALL_wsitenamesANDsppyrs,
+#        filename = "results/figures/spline_correlograms_panelplot.pdf",
+#        width = 18, 
+#        height = 22,
+#        units = "cm",
+#        dpi = 1000)
 
 
 

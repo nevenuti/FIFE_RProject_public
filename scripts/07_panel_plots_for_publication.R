@@ -230,11 +230,12 @@ mediantree_panel <- plot_grid(ABCO_mediantree_plot_forpanel,
                               PILA_mediantree_plot_forpanel,
                               ncol = 1,
                               align = "hv",
-                              labels = c("white fir", 
-                                         "yellow pine", 
-                                         "sugar pine"),
+                              labels = c("A. white fir", 
+                                         "B. yellow pine", 
+                                         "C. sugar pine"),
                               label_size = 11,
-                              label_x = c(0.099, 0.06, 0.07),
+                              label_x = c(0.074, 0.038, 0.046),
+                            # label_x = c(0.099, 0.06, 0.07),
                               label_y = 0.32)
 
 mediantree_panel
@@ -251,14 +252,14 @@ mediantree_panel_wlegend
 
 # exporting this median tree panel plot as both a .png and a .pdf file...
 # ggsave(plot = mediantree_panel_wlegend,
-#        filename = "results/final/figures/mediantree_panelplot_allspp.png",
+#        filename = "results/figures/mediantree_panelplot_allspp.png",
 #        width = 8.5,
 #        height = 22,
 #        units = "cm",
 #        dpi = 600)
-
+# 
 # ggsave(plot = mediantree_panel_wlegend,
-#        filename = "results/final/figures/mediantree_panelplot_allspp.pdf",
+#        filename = "results/figures/mediantree_panelplot_allspp.pdf",
 #        width = 8.5,
 #        height = 22,
 #        units = "cm",
@@ -604,16 +605,19 @@ intx_plot_panel <- plot_grid(ABCO_myr1_plot_forpanel,
                              nrow = 3,
                              ncol = 2,
                              align = "hv",
-                             labels = c("white fir year 1",
-                                        "white fir year 2",
-                                        "yellow pine year 1",
-                                        "yellow pine year 2",
-                                        "sugar pine year 1", 
-                                        "sugar pine year 2"),
+                             labels = c("A. white fir year 1",
+                                        "B. white fir year 2",
+                                        "C. yellow pine year 1",
+                                        "D. yellow pine year 2",
+                                        "E. sugar pine year 1", 
+                                        "F. sugar pine year 2"),
                              label_size = 11,
-                             label_x = c(0.03, 0.03,
-                                         0, 0,
-                                         0, 0),
+                             label_x = c(0.004, 0.001,
+                                         -0.031, -0.031,
+                                         -0.023, -0.019),
+                           # label_x = c(0.03, 0.03,
+                           #             0, 0,
+                           #             0, 0),
                              label_y = 0.27)
 
 intx_plot_panel
@@ -631,14 +635,14 @@ intx_plot_panel_wlegend
 # exporting this size-damage interaction panel plot as both a .png and 
 # a .pdf file...
 # ggsave(plot = intx_plot_panel_wlegend,
-#        filename = "results/final/figures/size-damage-intx_panelplot_allspp.png",
+#        filename = "results/figures/size-damage-intx_panelplot_allspp.png",
 #        width = 18,
 #        height = 22,
 #        units = "cm",
 #        dpi = 600)
 # 
 # ggsave(plot = intx_plot_panel_wlegend,
-#        filename = "results/final/figures/size-damage-intx_panelplot_allspp.pdf",
+#        filename = "results/figures/size-damage-intx_panelplot_allspp.pdf",
 #        width = 18,
 #        height = 22,
 #        units = "cm",
@@ -740,14 +744,14 @@ intx_plot_panel_yr1_wlegend
 # exporting this year 1 size-damage interaction panel plot as both a .png and 
 # a .pdf file...
 # ggsave(plot = intx_plot_panel_yr1_wlegend,
-#        filename = "results/final/figures/size-damage-intx_yr1_panelplot_allspp.png",
+#        filename = "results/figures/size-damage-intx_yr1_panelplot_allspp.png",
 #        width = 8.5,
 #        height = 22,
 #        units = "cm",
 #        dpi = 600)
 # 
 # ggsave(plot = intx_plot_panel_yr1_wlegend,
-#        filename = "results/final/figures/size-damage-intx_yr1_panelplot_allspp.pdf",
+#        filename = "results/figures/size-damage-intx_yr1_panelplot_allspp.pdf",
 #        width = 8.5,
 #        height = 22,
 #        units = "cm",
@@ -781,14 +785,14 @@ intx_plot_panel_yr2_wlegend
 # exporting the year 2 size-damage interaction panel plot as both a .png and 
 # a .pdf file...
 # ggsave(plot = intx_plot_panel_yr2_wlegend,
-#        filename = "results/final/figures/size-damage-intx_yr2_panelplot_allspp.png",
+#        filename = "results/figures/size-damage-intx_yr2_panelplot_allspp.png",
 #        width = 8.5,
 #        height = 22,
 #        units = "cm",
 #        dpi = 600)
 # 
 # ggsave(plot = intx_plot_panel_yr2_wlegend,
-#        filename = "results/final/figures/size-damage-intx_yr2_panelplot_allspp.pdf",
+#        filename = "results/figures/size-damage-intx_yr2_panelplot_allspp.pdf",
 #        width = 8.5,
 #        height = 22,
 #        units = "cm",
@@ -815,14 +819,14 @@ PILA_myr1_plot_small
 
 # exporting this reformatted PILA_myr1_plot as both a .png and .pdf file...
 # ggsave(plot = PILA_myr1_plot_small,
-#        filename = "results/final/figures/PILA_yr1_plot_small.png",
+#        filename = "results/figures/PILA_yr1_plot_small.png",
 #        width = 8.5,
 #        height = 8,
 #        units = "cm",
 #        dpi = 600)
 # 
 # ggsave(plot = PILA_myr1_plot_small,
-#        filename = "results/final/figures/PILA_yr1_plot_small.pdf",
+#        filename = "results/figures/PILA_yr1_plot_small.pdf",
 #        width = 8.5,
 #        height = 8,
 #        units = "cm",
